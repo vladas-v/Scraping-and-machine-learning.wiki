@@ -10,7 +10,7 @@ I picked hltv.org for mining the statistics, because the site is the most flexib
 
 Since hltv.org is flexible enough to allow to filter by date, the player information was scraped from a period of three months leading to the match date. This way the data was accurate for the day the match took place.
 
-## Scraping
+## Scraping and forming data
 
 First I wrote a scraper to get three years worth of match URLs and the date of the match. The statistics page was segmented by 50 matches per page, so I first generated a list of URLs:
 
@@ -19,7 +19,7 @@ First I wrote a scraper to get three years worth of match URLs and the date of t
 > https://www.hltv.org/stats/matches?startDate=2015-01-19&endDate=2018-04-19&offset=150<br/>
 > ...<br/>
 
-For speed I used asyncio to asynchronously parse and retrieve multiple pages at once. I used a semaphore to not hammer the server too much. Then I parsed and scraped each URL with beatifulsoup until I had a little more than 34000 URLs like this:
+For speed I used asyncio to asynchronously parse and retrieve multiple pages at once. I used a semaphore to not hammer the server too much. Then I parsed and scraped each URL with beatifulsoup until I had a little more than 31000 URLs like this:
 
 > /stats/matches/mapstatsid/37902/cloud9-vs-optic?startDate=2015-01-19&endDate=2018-04-19,29/10/16<br/>
 > /stats/matches/mapstatsid/37901/cloud9-vs-optic?startDate=2015-01-19&endDate=2018-04-19,29/10/16<br/>
@@ -28,4 +28,51 @@ For speed I used asyncio to asynchronously parse and retrieve multiple pages at 
 > /stats/matches/mapstatsid/37903/anox-vs-vws?startDate=2015-01-19&endDate=2018-04-19,29/10/16<br/>
 > ...<br/>
 
-The second step was to iterate through the URLs and scrape both team players and the map, while keeping the match date. 
+The second step was to iterate through the URLs and scrape both team players, the map played and the winning team, while keeping the match date. Again I used asyncio for faster URL retrieval, except this time I coded the scraping of each page to be asynchronous as well. The dataset looked like this:
+
+> mou,spaze,hooch,AdreN,Dosia,Hobbit,dastan,fitch,Ramz1k,keeN,Train,team-right,6/9/16<br/>
+> NikkeZ,krudeN,InJect,animus,Kaotik,sonic,liazz,InfrequeNt,chuch,wizard,Mirage,team-right,6/9/16<br/>
+> larsen,Maziaz,Bubski,domax,haste,SandeN,BERRY,mertz,rezex,holzt,Train,team-right,21/3/16<br/>
+
+The third and final step. Knowing when the match took place it is possible to retrieve a three month statistic period of the players. To minimize the amount of URL fetching I created a set of dates, and used the set to retrieve and parse the html. This way I can parse one date and get the statistics of all players that played on that day.
+
+In this part I also encountered some inconsistencies in the data. There were matches that had 11 players (five on one side and six on the other). I presume they made a substitution half-way. This didn't fit my model and there were very few of these cases so I completely dropped these examples from the dataset.
+
+There was also a dilemma with the winning - team feature. There were a few tied matches. Since from the 30000+ examples only 18 were a tie, I decided to drop these also. I decided it would be detrimental to train three classifiers instead of one, when there are so few of these cases.
+
+Finally I had a dataset that looked like this:
+
+> 2,19,1.59,1.54,2,12,1.43,1.18,26,-25,0.95,0.93,2,22,1.76,1.53,2,-5,0.84,0.87,4,-28,0.65,0.68,4,-20,0.77,0.82,4,3,1.03,1.07,6,-31,0.72,0.76,4,1,1.01,0.97,Cache,team-left,28/3/16<br/>
+> 2,22,1.76,1.53,26,-25,0.95,0.93,2,19,1.59,1.54,2,12,1.43,1.18,2,-5,0.84,0.87,4,3,1.03,1.07,4,1,1.01,0.97,4,-20,0.77,0.82,6,-31,0.72,0.76,4,-28,0.65,0.68,Mirage,team-left,28/3/16<br/>
+> 46,101,1.13,1.08,51,182,1.22,1.14,40,69,1.11,1.04,53,-80,0.91,0.91,53,226,1.25,1.20,56,85,1.09,1.05,56,9,1.01,1.00,46,-24,0.97,0.96,58,10,1.01,0.99,58,6,1.01,0.99,Cobblestone,team-right,28/3/16<br/>
+
+To break it down:<br/>
+> **46,** _Team 1 Player 1 Maps Played_<br/>
+> **101,** _Team 1 Player 1 Kill/Death Difference_<br/>
+> **1.13,** _Team 1 Player 1 Kill/Death Ratio_<br/>
+> **1.08** _Team 1 Player 1 Overall Rating_<br/>
+> ...<br/>
+> **Cobblestone,** _Map_<br/>
+> **team-right,** _Winner_<br/>
+> ...<br/>
+
+The date was not needed anymore for training, but I left it in in case there was a need to cross-check some data.
+
+The last changes made were to assign a number to each map like this:
+
+`maps = {
+    'Mirage': 1,
+    'Nuke': 2,
+    'Train': 3,
+    'Dust2': 4,
+    'Overpass': 5,
+    'Cobblestone': 6,
+    'Cache': 7,
+    'Inferno': 8,
+}`
+
+And the same for the winning label:
+
+`win_label = {'team-left': 0, 'team-right': 1}`
+
+And now I was ready to start machine learning.
