@@ -2,7 +2,7 @@ _This was a fun personal project to put my scraping/machine learning skills in p
 
 ## The Problem
 
-How to predict the favorite (the winning team) of a CS:GO match from the data that is available before the match. Figure out which data might be useful to train a classifier, which classifies the correct team as the winner.
+How to predict the likely winner of a CS:GO match from the data that is available before the match. Scrape the data which is used to train a classifier, that classifies the correct team as the winner.
 
 ## Which Features?
 
@@ -76,3 +76,6 @@ And the same for the winning label:
 `win_label = {'team-left': 0, 'team-right': 1}`
 
 And now I was ready to start machine learning.
+
+## The Algorithm
+
