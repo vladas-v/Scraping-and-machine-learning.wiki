@@ -81,7 +81,7 @@ And now I was ready to start machine learning.
 
 Artificial neural network is an interconnected group of nodes, similar to the network of neurons in a brain. In the example diagram above, each node represents an artificial neuron and an arrow represents a connection from the output of one neuron to the input of another.
 
-I will be using the backpropagation algorithm. I chose this type of algorithm because it was the most interesting to me and I wanted to get insight on how it works "under the hood". For this reason I implemented the artificial neural network in matlab.
+I will be using the back propagation algorithm. I chose this type of algorithm because it was the most interesting to me and I wanted to get insight on how it works "under the hood". For this reason I implemented the artificial neural network in matlab.
 
 Now first up, I needed to design the neural network. The input and output layers are pretty straightforward. There are 41 nodes for the input layer, because I have 41 features. There are two output nodes, because there can only be two possible outcomes, either one team wins or the other.
 
@@ -97,14 +97,19 @@ Note: After applying the feature normalization on the training set I save the me
 
 ## Training and Learning Curves
 
-I will not delve too deep in this section, but I will mention some misconceptions I had at first, and how I solved them. After training for the first time I had an ok accuracy (~65%). At first I had one major question - "how do I know if my algorithm works correctly?".
+I will not delve too deep in this section, but I will mention some misconceptions I had at first, and how I solved them. After training for the first time I had an ok accuracy (~69%). At first I had one major question - "how do I know if my algorithm works correctly?".
 
 The training model may suffer from high bias (underfitting) and high variance (overfitting). If the training model underfits the data, it generalizes too much and is not very accurate. If the training model overfits the data, it may be too accurate. In other words it may fit the training set with an overly complicated function, but do poorly with the test set it has never seen. In practice you can't have both low bias and low variance, and you have to find a sweet spot:
 
 ![Optimum model complexity](https://www.dataquest.io/blog/content/images/2017/12/biasvariance.png)
 
 Here's where the learning curves come to aid. The learning curve shows how error changes as the training set size increases. We measure accuracy of the changing training set and the accuracy of the whole cross-validation set.
-At this point it looked like this:
 
+## Results and XGBoost
 
+At this point I realized that neural network back propagation is a little overkill for this problem. And probably a logistic regression classifier would have sufficed. After extensive tweaking and tinkering I managed to achieve a 72% accuracy. I guess this comes down to the irreducible error.
+
+To cross-check my results I tried to train a classifier with another algorithm - XGBoost for python. It's basically gradient boosting on steroids. Gradient boosting is a machine learning technique for regression and classification problems, which produces a prediction model in the form of an ensemble of weak prediction models, typically decision trees. It builds the model in a stage-wise fashion like other boosting methods do, and it generalizes them by allowing optimization of an arbitrary differentiable loss function.
+
+With this algorithm I also get a ~70% accuracy.
 
