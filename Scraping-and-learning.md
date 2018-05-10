@@ -1,5 +1,3 @@
-_This was a fun personal project to put my scraping/machine learning skills in practice. I'm using this wiki section to share my thought process. There were a few misconceptions and mental pitfalls I had. Hopefully this write-up will help someone else overcome those pitfalls or at the very least they will find the read interesting._
-
 ## The Problem
 
 How to predict the likely winner of a CS:GO match from the data that is available before the match. Scrape the data which is used to train a classifier, that classifies the correct team as the winner.
@@ -77,17 +75,17 @@ And the same for the winning label:
 
 And now I was ready to start machine learning.
 
-## The Algorithm
+## The Algorithm and Data Preprocessing
 
 ![Neural Network Diagram](http://www.astroml.org/_images/fig_neural_network_1.png)
 
 Artificial neural network is an interconnected group of nodes, similar to the network of neurons in a brain. In the example diagram above, each node represents an artificial neuron and an arrow represents a connection from the output of one neuron to the input of another.
 
-I chose this type of algorithm because it was the most interesting to me and I wanted to get insight on how it works "under the hood". For this reason I implemented the artificial neural network in matlab.
+I will be using the backpropagation algorithm. I chose this type of algorithm because it was the most interesting to me and I wanted to get insight on how it works "under the hood". For this reason I implemented the artificial neural network in matlab.
 
 Now first up, I needed to design the neural network. The input and output layers are pretty straightforward. There are 41 nodes for the input layer, because I have 41 features. There are two output nodes, because there can only be two possible outcomes, either one team wins or the other.
 
-What about the hidden layer size? At first I chose, what appeared to be a logical amount, 40 hidden layer nodes.
+What about the hidden layer size? At first I chose, what appeared to be a logical amount, 20 hidden layer nodes.
 
 After loading my dataset I made a few other preprocessing tasks. I split my data into a training set (25000), cross-validation set (3000) and test set (3289). Then I needed to change my winning labels from 0 and 1 to 1 and 2, because the output of my neural network is a vector of two variables. So it's easier later to transform a "2" winning label to [0;1].
 
@@ -98,4 +96,15 @@ Now since my dataset features have a varying scale (some are in single digits an
 Note: After applying the feature normalization on the training set I save the mean of the feature vector as mu and its standard deviation as sigma. This way I can apply the same exact re-scaling model on cross-validation and test sets.
 
 ## Training and Learning Curves
+
+I will not delve too deep in this section, but I will mention some misconceptions I had at first, and how I solved them. After training for the first time I had an ok accuracy (~65%). At first I had one major question - "how do I know if my algorithm works correctly?".
+
+The training model may suffer from high bias (underfitting) and high variance (overfitting). If the training model underfits the data, it generalizes too much and is not very accurate. If the training model overfits the data, it may be too accurate. In other words it may fit the training set with an overly complicated function, but do poorly with the test set it has never seen. In practice you can't have both low bias and low variance, and you have to find a sweet spot:
+
+![Optimum model complexity](https://www.dataquest.io/blog/content/images/2017/12/biasvariance.png)
+
+Here's where the learning curves come to aid. The learning curve shows how error changes as the training set size increases. We measure accuracy of the changing training set and the accuracy of the whole cross-validation set.
+At this point it looked like this:
+
+
 
