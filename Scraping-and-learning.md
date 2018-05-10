@@ -79,3 +79,23 @@ And now I was ready to start machine learning.
 
 ## The Algorithm
 
+![Neural Network Diagram](http://www.astroml.org/_images/fig_neural_network_1.png)
+
+Artificial neural network is an interconnected group of nodes, similar to the network of neurons in a brain. In the example diagram above, each node represents an artificial neuron and an arrow represents a connection from the output of one neuron to the input of another.
+
+I chose this type of algorithm because it was the most interesting to me and I wanted to get insight on how it works "under the hood". For this reason I implemented the artificial neural network in matlab.
+
+Now first up, I needed to design the neural network. The input and output layers are pretty straightforward. There are 41 nodes for the input layer, because I have 41 features. There are two output nodes, because there can only be two possible outcomes, either one team wins or the other.
+
+What about the hidden layer size? At first I chose, what appeared to be a logical amount, 40 hidden layer nodes.
+
+After loading my dataset I made a few other preprocessing tasks. I split my data into a training set (25000), cross-validation set (3000) and test set (3289). Then I needed to change my winning labels from 0 and 1 to 1 and 2, because the output of my neural network is a vector of two variables. So it's easier later to transform a "2" winning label to [0;1].
+
+Now since my dataset features have a varying scale (some are in single digits and some in thousands), I needed to normalize them. One way to do that is with standardization:
+
+![Standardization](https://wikimedia.org/api/rest_v1/media/math/render/svg/b0aa2e7d203db1526c577192f2d9102b718eafd5)
+
+Note: After applying the feature normalization on the training set I save the mean of the feature vector as mu and its standard deviation as sigma. This way I can apply the same exact re-scaling model on cross-validation and test sets.
+
+## Training and Learning Curves
+
