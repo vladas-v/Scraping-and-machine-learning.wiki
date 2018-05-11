@@ -113,3 +113,4 @@ To cross-check my results I tried to train a classifier with another algorithm -
 
 With this algorithm I also get a ~70% accuracy.
 
+I want to thank coursera.org and Andrew Ng for the machine learning course, which hooked me on all of this!
