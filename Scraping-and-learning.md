@@ -112,5 +112,3 @@ At this point I realized that neural network back propagation is a little overki
 To cross-check my results I tried to train a classifier with another algorithm - XGBoost for python. It's basically gradient boosting on steroids. Gradient boosting is a machine learning technique for regression and classification problems, which produces a prediction model in the form of an ensemble of weak prediction models, typically decision trees. It builds the model in a stage-wise fashion like other boosting methods do, and it generalizes them by allowing optimization of an arbitrary differentiable loss function.
 
 With this algorithm I also get a ~70% accuracy.
-
-I want to thank coursera.org and Andrew Ng for the machine learning course, which hooked me on all of this!
